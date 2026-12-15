@@ -18,10 +18,12 @@ test("DeepSeek multimodal order, endpoint, final content only",async()=>{
  const [{url,opts}]=m.calls;
  assert.equal(url,"https://api.deepseek.com/chat/completions");
  const body=JSON.parse(opts.body);
+ assert.deepEqual(body.tools,[{type:"deepseek_web_search"}]);assert.equal(body.tool_choice,undefined);assert.equal(res.searched,false);
  assert.equal(body.thinking.type,"enabled");
  assert.equal(body.reasoning_effort,"high");
  assert.equal(body.max_tokens,8192);
  assert.equal(body.model,"deepseek-flash");assert.ok(!opts.body.includes("test-key-offline"));
+ assert.match(body.messages[0].content,/依据.*30字/);
  const blocks=body.messages[1].content,i=blocks.findIndex(x=>x.type==="image_url");
  assert.equal(blocks[i-1].text,"前");assert.equal(blocks[i+1].text,"后");
  assert.equal(blocks[i].image_url.url,q.images[0].data);
@@ -145,3 +147,21 @@ test("DeepSeek reports response model independently of request alias",async()=>{
 });
 
 
+
+test("DeepSeek confirms search from final calls and filters URLs",async()=>{
+ for(const status of ["completed","failed"]){
+  const call={type:"deepseek_web_search",action:{type:"search"},status,sources:[{url:"https://example.org"},{url:"javascript:bad"}]};
+  const delta={content:"A",annotations:[{type:"url_citation",url_citation:{url:"https://example.org"}}],server_tool_calls:[{calls:[call]}]};
+  const line=JSON.stringify({choices:[{finish_reason:"stop",delta}]});
+  const r=await client().stream(new Response("data: "+line+"\n").body,()=>{});
+  assert.equal(r.searched,status==="completed");assert.equal(r.links.length,status==="completed"?1:0);
+ }
+});
+
+test("uncited search hits are not evidence",async()=>{
+ const call={type:"deepseek_web_search",action:{type:"search"},status:"completed",sources:[{url:"https://example.org"}]};
+ const delta={content:"答案：不确定\n依据：未找到可靠依据",server_tool_calls:[{calls:[call]}]};
+ const line=JSON.stringify({choices:[{finish_reason:"stop",delta}]});
+ const r=await client().stream(new Response("data: "+line+"\n").body,()=>{});
+ assert.equal(r.searched,true);assert.equal(r.links.length,0);
+});

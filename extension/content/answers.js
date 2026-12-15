@@ -6,10 +6,10 @@ function createAnswers(){
    old?.disconnect();
  }
  const errors={DS_KEY:"请在插件弹窗的 AI 助手中设置或更新 DeepSeek 密钥",DS_BALANCE:"DeepSeek 余额不足",
-    DS_LIMIT:"DeepSeek 请求过于频繁，请稍后再试",DS_API:"DeepSeek 服务异常",DS_INPUT:"DeepSeek 不接受此题的内容或图片格式",
+    DS_LIMIT:"DeepSeek 请求过于频繁，请稍后再试",DS_API:"DeepSeek 服务异常",DS_INPUT:"DeepSeek 拒绝请求，请检查搜索工具支持及图片格式",
     DS_DENIED:"DeepSeek 拒绝访问",PROVIDER_CHANGED:"服务已切换，请重新点击",LIMIT:"计划额度或请求频率受限，请检查用量",AUTH:"请重新授权 ChatGPT",FORBIDDEN:"账号或工作区不允许此请求",
     OFFLINE:"请启动本地服务并检查连接",MISSING_IMAGE:"图片不完整，请重新识别",SIZE:"题目图片过大",BUSY:"服务忙，请稍后重试",
-    INCOMPLETE:"生成未完成，请重试",MODEL:"无可用图文模型",NETWORK:"网络异常，请重试"};
+    SEARCH:"当前模型或账号不支持联网搜索",INCOMPLETE:"生成未完成，请重试",MODEL:"无可用图文模型",NETWORK:"网络异常，请重试"};
  function start(panel,q,provider){
    cancel();
    if(!q||q.warnings?.some(w=>/不完整|为空|尚未就绪|无法在本地|查看原题/.test(w))){
@@ -25,7 +25,7 @@ function createAnswers(){
        else if(m.answer){
          const reported=typeof m.reportedModel==="string" && m.reportedModel.trim()
            ? m.reportedModel.trim().slice(0,120) : "未确认";
-         cancel();panel.showAnswer(m.answer,false,m.links,"已完成 · 返回模型："+reported);
+         cancel();panel.showAnswer(m.answer,false,m.links,(provider!=="deepseek"?"已完成":m.searched!==true?"未确认联网":m.links?.length?"已联网搜索":"已搜索，未附引用")+" · 返回模型："+reported);
        }else if(m.delta){text+=m.delta;panel.showAnswer(text,true,[],"生成中");}
        else if(m.status)panel.showAnswer(m.status,true);
      });

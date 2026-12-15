@@ -34,7 +34,7 @@ function createQuestionPanel(initial, actions) {
   const ask=make("button",foot,label);
   ask.disabled=true;
   ask.onclick=e=>{if(e.isTrusted)actions.ask?.();};
-  make("small",foot,ds?"已选 DeepSeek Flash · API 计费":"已选 GPT-6 Luna · ChatGPT 计划");
+  make("small",foot,ds?"已选 DeepSeek Flash · 默认联网 · API 计费":"已选 GPT-6 Luna · 不联网搜索 · ChatGPT 计划");
   ask.title=ds?"发送本题及关联图片至 DeepSeek，按 API 用量计费":"仅限允许辅助的练习。发送当前题目及关联图像至 OpenAI，可能使用计划额度或 credits";
   const phase=make("small",foot,"");
   const answer=make("div",foot,"等待请求");
@@ -106,6 +106,7 @@ function createQuestionPanel(initial, actions) {
       answer.textContent=text;
       for(const link of links){
         if(!/^https?:\/\//.test(link.url))continue;
+        answer.append("\n");
         const a=make("a",answer,link.title||"来源");
         a.href=link.url;a.target="_blank";a.rel="noopener noreferrer";
       }

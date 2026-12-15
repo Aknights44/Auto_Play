@@ -11,9 +11,9 @@ function mock(slug,reported){
  }});
  return {calls,run:()=>mod.exports.solve({},()=>{},new AbortController().signal)};
 }
-test("Luna only, no tools, no storage, streamed text",async()=>{
+test("Luna only, no web search, no storage, streamed text",async()=>{
  const m=mock("gpt-6-luna");assert.equal((await m.run()).answer,"A");
- const b=JSON.parse(m.calls[1]);assert.equal(b.model,"gpt-6-luna");assert.equal(b.tools,undefined);assert.equal(b.store,false);
+ const b=JSON.parse(m.calls[1]);assert.equal(b.model,"gpt-6-luna");assert.equal(b.tools,undefined);assert.equal(b.tool_choice,undefined);assert.match(b.instructions,/不联网搜索/);assert.equal(b.store,false);
 });
 test("no fallback when unavailable",async()=>{
  const m=mock("other");await assert.rejects(m.run(),/MODEL/);assert.equal(m.calls.length,1);
@@ -40,6 +40,17 @@ test("answer status uses reported model or explicit unknown",()=>{
    a.click({showAnswer(...args){status=args[3]}},"deepseek");
    assert.equal(request.provider,"deepseek");
    receive({answer:"A",model:"deepseek-flash",reportedModel});
-   assert.equal(status,"已完成 · 返回模型："+(reportedModel||"未确认"));
+   assert.equal(status,"未确认联网 · 返回模型："+(reportedModel||"未确认"));
+ }
+});
+
+test("GPT checks completed search actions only",async()=>{
+ const mod={};vm.runInNewContext(source("backend/ai/client"),{module:mod,TextDecoderStream,require:()=>({})});const {stream}=mod.exports;
+ for(const [status,type,expected] of [["completed","search",true],["failed","search",false],["completed","open_page",false]]){
+  const item={type:"web_search_call",status,action:{type}};
+  const output=[item,{content:[{type:"output_text",text:"A"}]}];
+  const data={type:"response.completed",response:{status:"completed",output}};
+  const result=await stream(new Response("data: "+JSON.stringify(data)+"\n").body,()=>{});
+  assert.equal(result.searched,expected);
  }
 });
