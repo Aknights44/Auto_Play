@@ -1,0 +1,64 @@
+{
+  "manifest_version": 3,
+  "name": "Auto_Play",
+  "version": "0.5.7",
+  "description": "仅适用于 Google Chrome 和雨课堂。支持同课连播、静音、画中画、切屏播放与本地练习题目识别。",
+  "permissions": [
+    "storage"
+  ],
+  "host_permissions": [
+    "https://*.yuketang.cn/*",
+    "http://127.0.0.1/*"
+  ],
+  "background": {
+    "service_worker": "background/worker.js"
+  },
+  "action": {
+    "default_popup": "popup/index.html",
+    "default_title": "Auto_Play"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://*.yuketang.cn/*"
+      ],
+      "js": [
+        "content/picture-in-picture.js",
+        "content/playback-rate.js",
+        "content/video-manager.js",
+        "content/course-navigator.js",
+        "content/auto-play-next.js",
+        "content/monitor.js",
+        "content/bridge.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_start"
+    },
+    {
+      "matches": [
+        "https://*.yuketang.cn/*"
+      ],
+      "js": [
+        "content/pause-diagnostics.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_start",
+      "world": "MAIN"
+    },
+    {
+      "matches": [
+        "https://*.yuketang.cn/*"
+      ],
+      "js": [
+        "content/question-detector.js",
+        "content/question-parser.js",
+        "content/question-state.js",
+        "content/floating-panel.js",
+        "content/answers.js",
+        "content/question-bridge.js"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
+

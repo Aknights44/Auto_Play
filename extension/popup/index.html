@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>Auto_Play</title>
+  <link rel="stylesheet" href="../styles/popup.css">
+  <script defer src="popup.js"></script>
+  <script defer src="account.js"></script>
+</head>
+<body>
+  <header>Auto_Play <small id="version"></small></header>
+  <label>总开关<input type="checkbox" role="switch" id="enabled" disabled></label>
+  <label title="允许辅助的练习与复习页，关闭后可在这里重开">题目识别悬浮窗<input type="checkbox" role="switch" id="panelOpen" disabled></label>
+  <label>期望倍速<select id="preferredRate" disabled><option value="1">1.0×</option><option value="1.5">1.5×</option><option value="2" selected>2.0×</option></select></label>
+  <details>
+    <summary>AI 助手</summary>
+    <label>答题服务<select id="answerProvider" disabled>
+      <option value="gpt">GPT-6 Luna</option>
+      <option value="deepseek">DeepSeek Flash</option>
+    </select></label>
+    <section id="dsTools" hidden>
+      <p id="dsStatus" role="status"></p>
+      <small>仅点击获取答案时发送当前题目和图片。DeepSeek API 单独计费。<br>密钥由本机服务加密保存，留空不更改。</small>
+      <input id="dsKey" type="password" autocomplete="off" spellcheck="false" maxlength="512" aria-label="DeepSeek API Key" placeholder="粘贴 DeepSeek API Key">
+      <div class="controls"><button id="dsSave" disabled>保存密钥</button><button id="dsClear" disabled>清除本机密钥</button></div>
+      <small role="status" id="dsFeedback"></small>
+      <p><a href="https://platform.deepseek.com/api_keys" target="_blank" rel="noreferrer">管理 DeepSeek API Key</a></p>
+    </section>
+    <section id="gptTools" hidden>
+    <p id="account">连接本机服务中…</p>
+    <small>仅手动发送题目和关联图像 · 不联网搜索<br>可能使用计划额度或 credits</small>
+    <p><a href="https://chatgpt.com/settings/usage" target="_blank" rel="noreferrer">Using ChatGPT plan · 管理用量</a></p>
+    <div class="controls"><button id="login">连接 ChatGPT</button><button id="switch">换账号</button><button id="logout">退出</button></div>
+    </section>
+  </details>
+  <details>
+    <summary>播放详情</summary>
+  <dl>
+    <div><dt>播放器实际值</dt><dd id="actualRate">—</dd></div>
+    <div><dt>倍速状态</dt><dd id="rateStatus">正在检测</dd></div>
+    <div><dt>雨课堂页面</dt><dd id="site">检测中</dd></div>
+    <div><dt>视频播放器</dt><dd id="video">—</dd></div>
+    <div><dt>播放状态</dt><dd id="playback">—</dd></div>
+    <div><dt>音量状态</dt><dd id="volume">—</dd></div>
+    <div><dt>画中画</dt><dd id="pipState">—</dd></div>
+    <div><dt>当前课程</dt><dd id="courseName">—</dd></div>
+    <div><dt>当前视频</dt><dd id="currentTitle">—</dd></div>
+    <div><dt>下一个视频</dt><dd id="nextTitle">—</dd></div>
+    <div><dt>连播状态</dt><dd id="sequence">—</dd></div>
+  </dl>
+  <div class="controls">
+    <button type="button" id="mute" disabled>视频静音</button>
+    <button type="button" id="pip" disabled>进入画中画</button>
+  </div>
+  <p id="notice" role="alert"></p>
+  <details>
+    <summary>开发诊断 <span id="badge"></span></summary>
+    <label>记录暂停调用栈<input type="checkbox" role="switch" id="trace" disabled></label>
+    <small>仅当前文档，10 分钟后停止。开启前已缓存的调用可能无法捕获。</small>
+    <pre id="calls"></pre>
+  </details>
+  </details>
+  <footer id="status" role="status">正在连接…</footer>
+</body>
+</html>

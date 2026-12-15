@@ -1,0 +1,35 @@
+body { width: 306px; margin: 14px; font: 14px/1.6 "Microsoft YaHei", sans-serif; color: #172f44 }
+header, label, div { display: flex; align-items: center; justify-content: space-between }
+header { font: bold 21px system-ui; margin-bottom: 8px }
+small, dt { font-size: 13px; font-weight: normal; color: #526578 }
+label { background: #edf6f5; padding: 9px 12px; border-radius: 9px; cursor: pointer }
+input[type="checkbox"] { appearance: none; background: #708293; width: 36px; height: 21px; border-radius: 12px; margin: 0; cursor: pointer }
+input[type="checkbox"]::before { content: ""; display: block; width: 15px; height: 15px; margin: 3px; background: white; border-radius: 50% }
+input[type="checkbox"]:checked { background: #007669 }
+input[type="checkbox"]:checked::before { transform: translateX(15px) }
+input[type="checkbox"]:disabled { opacity: .5 }
+div { padding: 1px 4px }
+footer { border-top: 1px solid #dae5eb; padding-top: 12px; font-size: 13px; color: #006c61 }
+label { margin-top: 6px }
+dd { overflow-wrap: anywhere; margin-left: 10px; text-align: right; max-width: 202px }
+button { border: 0; font: inherit; cursor: pointer; width: 100%; padding: 9px; background: #006c61; color: white; border-radius: 8px }
+button:disabled { background: #e5ebef; color: #546876; cursor: default }
+details { margin: 0; padding: 10px 3px }
+body > details + details { border-top: 1px solid #e3ebef }
+body > details:first-of-type { margin-top: 6px }
+header small { padding: 2px 8px; background: #edf6f5; color: #006c61; border-radius: 12px }
+select { font: inherit; color: #12483f; border: 1px solid #afcfca; border-radius: 6px; padding: 2px 6px; background: white }
+#preferredRate { min-width: 78px; font-weight: 600 }
+input[type="checkbox"] { flex-shrink: 0 }
+#actualRate { font-weight: 700 }
+summary { cursor: pointer; color: #526578 }
+#badge { color: #007669 }
+#notice { font-size: 13px; color: #9b4119 }
+pre { user-select: text; white-space: pre-wrap; overflow-wrap: anywhere; max-height: 124px; overflow-y: auto; font-size: 12px }
+pre:empty, p:empty { display: none }
+.controls { gap: 8px; padding: 0 }
+#mute:enabled { color: #006c61; background: #e1f2ee }
+#dsKey { box-sizing: border-box; width: 100%; padding: 8px; margin: 8px 0; border: 1px solid #91b5b2; border-radius: 6px; font: inherit }
+#dsClear { background: #eef3f7; color: #334b5c }
+#dsClear:disabled { opacity: .55 }
+#dsFeedback { display:block; margin-top:4px; color:#006c61 }
