@@ -6,7 +6,7 @@ function createVideoManager() {
   let input = 0, lastInput = -Infinity;
   let requested = false;
   function tabAudio(mute) {
-    if (!mute && !requested) return;
+    if(!mute && !requested) return;
     requested = mute;
     try {
       chrome.runtime.sendMessage({ type: "tab-audio", mute }).catch(() => {});
@@ -26,9 +26,9 @@ function createVideoManager() {
       tabAudio(false);
     },
     volumeChanged(v) {
-      if (performance.now() - lastInput < 1000 && requested) manager.release();
+      if(performance.now() - lastInput < 1000 && requested) manager.release();
       const mark = automatic.get(v);
-      if (!mark || v.muted) return;
+      if(!mark || v.muted) return;
       automatic.delete(v);
       if (!requested && manager.defaultMute && mark.input === input &&
           performance.now() - mark.at <= 8000 && v.isConnected && v.volume > 0) {
@@ -43,14 +43,14 @@ function createVideoManager() {
       try {
         if (v.muted) return;
         v.muted = true;
-        if(v.muted) automatic.set(v, { input, at: performance.now() });
+        if (v.muted) automatic.set(v, { input, at: performance.now() });
       } catch { console.warn("[Auto_Play] 初始化静音失败"); }
     },
     prepareStart(v) {
       manager.init(v);
       manager.rate?.media(v,"scan");
       // The site's initialization can undo media mute. A muted tab alone is insufficient.
-      if(v.paused && manager.defaultMute && !v.muted && startInput.get(v) === input) {
+      if (v.paused && manager.defaultMute && !v.muted && startInput.get(v) === input) {
         try {
           // Use the course player's own mute control so its next timeupdate keeps mute.
           const icon = v.closest?.(".learning-space-video")?.querySelector("xt-volumebutton > xt-icon.xt_video_player_common_icon");
@@ -62,7 +62,7 @@ function createVideoManager() {
     snapshot() {
       let count = 0, player;
       for (const v of document.querySelectorAll("video")) {
-        if(!(v instanceof HTMLVideoElement) || v.isConnected === false) continue;
+        if (!(v instanceof HTMLVideoElement) || v.isConnected === false) continue;
         manager.init(v);
         count++;
         const pip = document.pictureInPictureElement === v;
@@ -70,7 +70,7 @@ function createVideoManager() {
         const area = Math.min(99999999, rect.width * rect.height);
         const score = (pip ? 1e9 : 0) + (!v.error && !v.paused && !v.ended ? 4e8 : 0)
           + (area && !v.error ? 2e8 : 0) + (v.readyState ? 1e8 : 0) + area;
-        if (player && player.score >= score) continue;
+        if(player && player.score >= score) continue;
         const playback = v.error ? "媒体错误 " + v.error.code : v.ended ? "已结束" :
           !v.readyState ? "等待加载" : v.paused ? "已暂停" :
           v.seeking ? "定位中" : v.readyState < 3 ? "缓冲中" : "正在播放";
@@ -81,7 +81,7 @@ function createVideoManager() {
     },
     setMute(id, muted) {
       const v = [...document.querySelectorAll("video")].find(item => known.get(item) === id);
-      if (!v?.isConnected) return "视频已更换，请重试";
+      if(!v?.isConnected) return "视频已更换，请重试";
       try {
         manager.release();
         automatic.delete(v);

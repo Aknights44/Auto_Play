@@ -23,10 +23,10 @@ async function handle(req,res){
   req.setEncoding("utf8");
   for await(const chunk of req){raw+=chunk;if(raw.length>12582912)throw Error("SIZE");}
   const a=auth.active();
-  if (req.url==="/deepseek-status"){
+  if(req.url==="/deepseek-status"){
     send(deepseek.keyStatus());
   }else if(req.url==="/deepseek-key"){
-    if (raw.length>1024)throw Error("SIZE");
+    if(raw.length>1024)throw Error("SIZE");
     if (jobs.size||busy)throw Error("BUSY");
     const {action,key}=JSON.parse(raw);
     send(deepseek.changeKey(action,key));
@@ -35,14 +35,14 @@ async function handle(req,res){
     send({connected:!!a,email:a?.email,model,state,stats});
   }else if(req.url==="/solve"||req.url==="/deepseek-solve"){
     const ds=req.url==="/deepseek-solve";
-    if (busy)throw Error("BUSY");
-    if (!ds&&!a)throw Error("AUTH");
-    if(jobs.size>=3)throw Error("BUSY");
+    if(busy)throw Error("BUSY");
+    if(!ds&&!a)throw Error("AUTH");
+    if (jobs.size>=3)throw Error("BUSY");
     jobs.add(abort);running=true;stats.requests++;
     const result=await (ds?deepseek:ai).solve(JSON.parse(raw),send,signal);
     stats.completed++;send(result);
   }else if(req.url==="/login"||req.url==="/switch"){
-    if(busy||jobs.size)throw Error("BUSY");
+    if (busy||jobs.size)throw Error("BUSY");
     busy=true;state="PENDING";
     try{
       const url=await register(auth.data,req.url==="/switch"?null:a||auth.data.accounts.at(-1),
@@ -50,7 +50,7 @@ async function handle(req,res){
       send({url});
     }catch(e){busy=false;state="AUTH_FAILED";throw e;}
   }else if(req.url==="/logout"){
-    if (busy)throw Error("BUSY");
+    if(busy)throw Error("BUSY");
     busy=true;
     try{
       for(const job of jobs)job.abort();
@@ -61,7 +61,7 @@ async function handle(req,res){
  }catch(e){
   if(running)stats.failed++;
   const code=/^[A-Z_0-9]{2,32}$/.test(e.message)?e.message:"NETWORK";
-  if(code==="AUTH")state="AUTH_FAILED";
+  if (code==="AUTH")state="AUTH_FAILED";
   send({error:code});
  }finally{jobs.delete(abort);res.end();}
 }
@@ -71,6 +71,6 @@ async function start(reset){
  server.on("error",err=>{console.error(err.code==="EADDRINUSE"?"端口 18763 已占用，请先关闭旧服务":err.code);process.exitCode=1;});
  server.listen(18763,"127.0.0.1",()=>console.log("Auto_Play 127.0.0.1:18763",origin));
 }
-if (require.main===module)start(process.argv.includes("--bind")).catch(err=>{console.error(err.message);process.exitCode=1;});
+if(require.main===module)start(process.argv.includes("--bind")).catch(err=>{console.error(err.message);process.exitCode=1;});
 module.exports={allowed,handle};
 

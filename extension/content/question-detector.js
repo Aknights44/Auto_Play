@@ -3,7 +3,7 @@ function isExercisePage() {
   return /\/ai-workspace\/lms-graph\/\d+\/exercise\/\d+\/?$|\/iframe-exercise\/\d+\/\d+\/?$/.test(location.pathname);
 }
 function questionVisible(el) {
-  if (!el || !el.isConnected || el.closest('[hidden],[inert],[aria-hidden="true"]')) return false;
+  if(!el || !el.isConnected || el.closest('[hidden],[inert],[aria-hidden="true"]')) return false;
   return el.checkVisibility({opacityProperty:true,visibilityProperty:true,contentVisibilityAuto:true});
 }
 function questionHeading(el) {
@@ -28,10 +28,10 @@ function detectQuestion(doc, picked) {
   const active = all(".problems-aside .J_order.active").map(el=>el.innerText.trim());
   const marked = candidates.filter(q=>q.root.matches('.active,[aria-current="true"],[aria-current="step"]') ||
     (active.length===1 && q.number===active[0]));
-  if (marked.length===1) return marked[0];
-  if (!semantic && active.length===1 && candidates.every(q=>q.number && q.number!==active[0]))
+  if(marked.length===1) return marked[0];
+  if(!semantic && active.length===1 && candidates.every(q=>q.number && q.number!==active[0]))
     return {error:"题号正在切换，等待题干更新。"};
-  if (roots.length===1) return candidates[0];
+  if(roots.length===1) return candidates[0];
   const selected = candidates.filter(q=>q.root.contains(picked || doc.getSelection()?.anchorNode || doc.activeElement));
   return selected.length===1 ? selected[0] : {error:"检测到多道题，请点击目标题干。"};
 }

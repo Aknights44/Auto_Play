@@ -4,7 +4,7 @@ const active=()=>data.accounts.find(a=>a.client===data.current&&a.tokens);
 let refreshing;
 async function token(){
  const a=active();
- if (!a)throw Error("AUTH");
+ if(!a)throw Error("AUTH");
  if(a.expires>Date.now()+60000)return a.tokens.access_token;
  if (!refreshing) refreshing=(async()=>{
    const t=await oauth.request("/api/accounts/oauth/token",{grant_type:"refresh_token",client_id:a.client,
@@ -25,8 +25,8 @@ async function logout(){
  try{
    const url=new URL((await oauth.request("/.well-known/openid-configuration")).revocation_endpoint);
    if (url.origin!== "https://auth.openai.com")throw Error();
-   for (let i=0;i<2&&!ok;i++){
-    if(i)await new Promise(r=>setTimeout(r,900));
+   for(let i=0;i<2&&!ok;i++){
+    if (i)await new Promise(r=>setTimeout(r,900));
     ok=await fetch(url,{method:"POST",redirect:"error",signal:AbortSignal.timeout(7000),
      body:new URLSearchParams({token:a.tokens.refresh_token,token_type_hint:"refresh_token",client_id:a.client})})
      .then(r=>r.status===200,()=>false);

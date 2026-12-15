@@ -3,14 +3,14 @@ const {resource}=require("../auth/oauth");
 let cache;
 async function api(path,signal,body) {
  const access=await auth.token();
- for(let i=0;i<(body?1:2);i++){
+ for (let i=0;i<(body?1:2);i++){
    let r;
    try{
      r=await fetch(resource+path,{signal,redirect:"error",headers:{Authorization:"Bearer "+access,
       "Content-Type":"application/json"},...(body?{method:"POST",body:JSON.stringify(body)}:{})});
    }catch(e){if(!body&&!i&&!signal.aborted)continue;throw Error("NETWORK");}
    if(r.ok)return r;
-   if (!body&&r.status>=500&&!i){await r.body.cancel();continue;}
+   if(!body&&r.status>=500&&!i){await r.body.cancel();continue;}
    const error=(await r.json().catch(()=>({}))).error;
    if (r.status===400&&body?.tools&&/web_search|tools|tool_choice/.test(error?.param+" "+error?.message))throw Error("SEARCH");
    throw Error(({401:"AUTH",403:"FORBIDDEN",429:"LIMIT"})[r.status]||"HTTP_"+r.status);
@@ -30,18 +30,18 @@ async function stream(body,emit){
  for await (const chunk of body.pipeThrough(new TextDecoderStream())){
   buffer+=chunk;
   const lines=buffer.split("\n");buffer=lines.pop();
-  for(const line of lines){
+  for (const line of lines){
    if(!line.startsWith("data:")||line.includes("[DONE]"))continue;
    const e=JSON.parse(line.slice(5));
-   if(typeof e.response?.model==="string" && e.response.model.trim())reportedModel=e.response.model.trim();
+   if (typeof e.response?.model==="string" && e.response.model.trim())reportedModel=e.response.model.trim();
    if(e.type==="response.output_text.delta"){text+=e.delta;emit({delta:e.delta});}
-   if (e.type==="response.web_search_call.in_progress")emit({status:"正在联网搜索"});
+   if(e.type==="response.web_search_call.in_progress")emit({status:"正在联网搜索"});
    if (e.type==="response.output_item.done"&&e.item?.type==="web_search_call"&&e.item.status==="completed"&&e.item.action?.type==="search")searched=true;
-   if(e.type==="response.completed"&&e.response?.status==="completed"){
+   if (e.type==="response.completed"&&e.response?.status==="completed"){
      const items=e.response.output||[];
      const parts=items.flatMap(x=>x.content||[]).filter(x=>x.type==="output_text");
      const answer=parts.map(p=>p.text).join("\n")||text;
-     if(!answer.trim())throw Error("EMPTY");
+     if (!answer.trim())throw Error("EMPTY");
      const links=parts.flatMap(p=>p.annotations||[]).filter(a=>a.type==="url_citation"&&/^https?:\/\//.test(a.url))
        .map(({title,url})=>({title,url}));
      return {answer,links,reportedModel,searched:searched||items.some(x=>x.type==="web_search_call"&&x.status==="completed"&&x.action?.type==="search")};

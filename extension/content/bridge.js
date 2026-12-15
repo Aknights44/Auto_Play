@@ -4,14 +4,14 @@
   let stop, channel, diagnostic = false, calls = [];
   let syncMode = () => {};
   document.addEventListener("auto-play:channel", e => {
-    if(channel || !/^auto-play-[a-f0-9-]{36}$/.test(e.detail)) return;
+    if (channel || !/^auto-play-[a-f0-9-]{36}$/.test(e.detail)) return;
     channel = e.detail;
     syncMode();
     document.addEventListener(channel + ":state", event => {
       diagnostic = event.detail === true;
     });
     document.addEventListener(channel + ":call", event => {
-      if (!stop || !diagnostic || typeof event.detail !== "string" || event.detail.length > 4096) return;
+      if(!stop || !diagnostic || typeof event.detail !== "string" || event.detail.length > 4096) return;
       try {
         const data = JSON.parse(event.detail);
         if (!Array.isArray(data.stack)) return;
@@ -46,8 +46,8 @@
       ([1,1.5,2].includes(settings.preferredRate) ? settings.preferredRate : 2) : 0);
     manager.defaultMute = true;
     if (!settings.enabled) manager.release();
-    if (settings.enabled && !stop) stop = startMonitor(manager, sequence);
-    if (!settings.enabled) sequence?.reset();
+    if(settings.enabled && !stop) stop = startMonitor(manager, sequence);
+    if(!settings.enabled) sequence?.reset();
     if (!settings.enabled && stop) {
       if(diagnostic) trace(false);
       calls = [];
@@ -58,12 +58,12 @@
   let initialized = false;
   const changes = {};
   chrome.storage.onChanged.addListener((delta, area) => {
-    if (area !== "local") return;
-    for (const name of Object.keys(defaults)) {
-      if (delta[name]) changes[name] = name === 'preferredRate' ? delta[name].newValue : delta[name].newValue !== false;
+    if(area !== "local") return;
+    for(const name of Object.keys(defaults)) {
+      if(delta[name]) changes[name] = name === 'preferredRate' ? delta[name].newValue : delta[name].newValue !== false;
     }
     Object.assign(settings, changes);
-    if(initialized) sync();
+    if (initialized) sync();
   });
   const ready = chrome.storage.local.get({ ...defaults }).then(values => {
     Object.assign(settings, {enabled: values.enabled !== false, preferredRate: values.preferredRate ?? 2}, changes);
@@ -72,18 +72,18 @@
   }).catch(() => console.warn("[Auto_Play] 请刷新页面"));
 
   chrome.runtime.onConnect.addListener(port => {
-    if(port.name !== "snapshot") return;
+    if (port.name !== "snapshot") return;
     ready.then(() => {
-      if (stop) port.postMessage({ top: window === window.top, key, diagnostic, calls,
+      if(stop) port.postMessage({ top: window === window.top, key, diagnostic, calls,
         exercise: typeof location !== 'undefined' && typeof isExercisePage === 'function' && isExercisePage(), panelVisible: !!document.getElementById?.("auto-play-question-panel"), course: sequence?.snapshot(), ...manager.snapshot() });
     }).catch(() => {}); // The document or popup may have closed.
   });
   // Popup sends a direct command to preserve transient activation where Chrome permits.
   chrome.runtime.onMessage.addListener((msg, sender, reply) => {
     if(sender.url !== chrome.runtime.getURL("popup/index.html") || msg.key !== key) return;
-    if(!stop) { reply("监测已关闭"); return; }
+    if (!stop) { reply("监测已关闭"); return; }
     if(msg.type === "trace") { reply(trace(msg.on === true)); return; }
-    if(msg.type === "mute" && typeof msg.muted === "boolean") {
+    if (msg.type === "mute" && typeof msg.muted === "boolean") {
       reply(manager.setMute(msg.id, msg.muted));
       return;
     }

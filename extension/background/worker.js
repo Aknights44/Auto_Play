@@ -15,7 +15,7 @@ async function status(tabId) {
   settings.tabMuted = !!tab.mutedInfo?.muted;
   settings.owned = ownsMute(tab);
   const site = supported(tab.url);
-  if (!enabled || !site) return { ...settings, site };
+  if(!enabled || !site) return { ...settings, site };
 
   // Each matching frame replies on its own end of the shared port.
   return new Promise(resolve => {
@@ -39,7 +39,7 @@ async function status(tabId) {
 }
 
 chrome.runtime.onMessage.addListener((msg, sender, reply) => {
-  if (sender.url !== chrome.runtime.getURL("popup/index.html") ||
+  if(sender.url !== chrome.runtime.getURL("popup/index.html") ||
       msg.type !== "status" || !Number.isInteger(msg.tabId)) return;
   status(msg.tabId).then(reply, () => reply({ error: true }));
   return true;
@@ -54,7 +54,7 @@ function audio(tabId, mute) {
   const action = (queues.get(tabId) ?? Promise.resolve()).then(async () => {
     if(mute) {
       const prefs = await chrome.storage.local.get({enabled:true});
-      if (!prefs.enabled) return false;
+      if(!prefs.enabled) return false;
     }
     const tab = await chrome.tabs.get(tabId);
     if(mute) {
@@ -68,7 +68,7 @@ function audio(tabId, mute) {
   return action;
 }
 chrome.runtime.onMessage.addListener((msg,sender,reply) => {
-  if(msg.type === "release-tab" && sender.url === chrome.runtime.getURL("popup/index.html") &&
+  if (msg.type === "release-tab" && sender.url === chrome.runtime.getURL("popup/index.html") &&
       Number.isInteger(msg.tabId)) {
     audio(msg.tabId, false).then(reply);
     return true;
@@ -79,7 +79,7 @@ chrome.runtime.onMessage.addListener((msg,sender,reply) => {
   return true;
 });
 chrome.tabs.onUpdated.addListener((id, change, tab) => {
-  if(change.status === "loading" && (ownsMute(tab) || queues.has(id))) audio(id, false);
+  if (change.status === "loading" && (ownsMute(tab) || queues.has(id))) audio(id, false);
 });
 chrome.storage.onChanged.addListener((delta,area) => {
   if (area !== "local" || delta.enabled?.newValue !== false) return;

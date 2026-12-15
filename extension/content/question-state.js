@@ -7,7 +7,7 @@ const questionState = (() => {
     subscribe(fn) { subscribers.add(fn); return ()=>subscribers.delete(fn); },
     replace(question) {
       value=question;
-      for (const fn of subscribers) fn(value && structuredClone(value));
+      for(const fn of subscribers) fn(value && structuredClone(value));
     },
     async recognizeImage(image) {
       return {ref:image.ref,status:"unavailable",text:null};

@@ -6,7 +6,7 @@ function crypt(value,operation) {
   const script='Add-Type -AssemblyName System.Security; $ErrorActionPreference="Stop"; $bytes=[Convert]::FromBase64String([Console]::In.ReadToEnd()); [Console]::Write([Convert]::ToBase64String([Security.Cryptography.ProtectedData]::'+operation+'($bytes,$null,[Security.Cryptography.DataProtectionScope]::CurrentUser)))';
   const p=spawnSync(path.join(process.env.SystemRoot,"System32/WindowsPowerShell/v1.0/powershell.exe"),
     ["-NoProfile","-NonInteractive","-Command",script],{input:value.toString("base64"),windowsHide:true,timeout:10000});
-  if(p.status!==0 || !p.stdout.length) throw Error("DPAPI");
+  if (p.status!==0 || !p.stdout.length) throw Error("DPAPI");
   return Buffer.from(p.stdout.toString(),"base64");
 }
 function save(data) {

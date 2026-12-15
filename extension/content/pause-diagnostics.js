@@ -18,7 +18,7 @@
   function enable() {
     if(active) return;
     original = Object.getOwnPropertyDescriptor(proto, "pause");
-    if (!original?.writable || typeof original.value !== "function") return;
+    if(!original?.writable || typeof original.value !== "function") return;
     const invoke = original.value;
     function tracedPause(...args) {
       try {
@@ -65,20 +65,20 @@
     )).some(node => node.getClientRects().length > 0);
   }
   document.addEventListener("visibilitychange", event => {
-    if (!keepPlaying || !event.isTrusted || !coursePage() || blocked()) return;
+    if(!keepPlaying || !event.isTrusted || !coursePage() || blocked()) return;
     const playing = Array.from(document.querySelectorAll("video")).filter(v =>
       !v.paused && !v.ended && !v.error && v.readyState >= 2);
     if(playing.length !== 1) return;
     const video = playing[0];
-    if(Object.hasOwn(video, "pause") || !Object.isExtensible(video)) return;
+    if (Object.hasOwn(video, "pause") || !Object.isExtensible(video)) return;
     const original = video.pause;
     function onSwitch(...args) {
       try {
-        if(keepPlaying && this === video && window.event === event &&
+        if (keepPlaying && this === video && window.event === event &&
             video.isConnected && !video.paused && !video.ended && !video.error &&
             coursePage() && !blocked()) {
           const caller = frames(new Error().stack)[0] || "";
-          if (/^(?:[\w$]+\.)?checkAndPauseVideo 67551\.b211c691\.js:1:11893$/.test(caller)) {
+          if(/^(?:[\w$]+\.)?checkAndPauseVideo 67551\.b211c691\.js:1:11893$/.test(caller)) {
             console.info("[Auto_Play]", JSON.stringify({ event: "continue-on-switch",
               at: Date.now(), hidden: document.hidden, caller }));
             return;
@@ -90,7 +90,7 @@
     try {
       Object.defineProperty(video, "pause", {configurable:true, writable:true, value:onSwitch});
       setTimeout(() => {
-        if (video.pause === onSwitch) Reflect.deleteProperty(video, "pause");
+        if(video.pause === onSwitch) Reflect.deleteProperty(video, "pause");
       }, 0);
     } catch { /* Leave protected elements alone. */ }
   }, true);

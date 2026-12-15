@@ -7,7 +7,7 @@ function render(s) {
   current = s.top ? s.selected : null;
   const v = current?.player;
   el("enabled").checked = s.enabled;
-  if(document.activeElement !== el("preferredRate")) el("preferredRate").value = String(s.preferredRate ?? 2);
+  if (document.activeElement !== el("preferredRate")) el("preferredRate").value = String(s.preferredRate ?? 2);
   el("actualRate").textContent = v?.rate ? v.rate.toFixed(2)+"×" : "—";
   el("rateStatus").textContent = !s.enabled ? "监测已关闭" : v?.speedStatus || "未检测到播放器";
   el("courseName").textContent = s.course?.name || "未识别";
@@ -22,7 +22,7 @@ function render(s) {
   el("playback").textContent = v?.rate ? v.playback + " · " + v.rate + "×" : v?.playback ?? "—";
   el("volume").textContent = !v ? "—" : v.muted ? "静音" : "未静音 · " + Math.round(v.volume * 100) + "%";
   if (s.tabMuted) el("volume").textContent = (s.owned ? "标签页静音 · " : "外部静音 · ") + (v?.muted ? "视频静音" : "视频未静音");
-  if(current) current.owned = s.owned;
+  if (current) current.owned = s.owned;
   el("pipState").textContent = !v ? "—" : v.pip ? "已开启" : v.reason || "支持 · 未开启";
   el("pip").textContent = v?.pip ? "退出画中画" : "进入画中画";
   el("mute").textContent = s.owned ? "解除标签页静音" : v?.muted ? "取消静音" : "视频静音";
@@ -51,9 +51,9 @@ async function refresh() {
     render(s);
     el("enabled").disabled = el("preferredRate").disabled = false;
   } catch {
-    if(id !== generation) return;
+    if (id !== generation) return;
     current = null;
-    for(const name of ["actualRate","rateStatus","video", "site", "playback", "volume", "pipState", "sequence", "courseName", "currentTitle", "nextTitle"]) el(name).textContent = "—";
+    for (const name of ["actualRate","rateStatus","video", "site", "playback", "volume", "pipState", "sequence", "courseName", "currentTitle", "nextTitle"]) el(name).textContent = "—";
     el("mute").disabled = el("pip").disabled = el("trace").disabled = true;
     el("status").textContent = "连接失败，请刷新课程页面";
   }
@@ -72,7 +72,7 @@ async function action(fn) {
     refresh();
   }
 }
-for(const name of ["enabled", "panelOpen"]) {
+for (const name of ["enabled", "panelOpen"]) {
   el(name).addEventListener("change", () => action(() =>
     chrome.storage.local.set({ [name==="panelOpen" && !exercise ? "otherPanelOpen" : name]: el(name).checked })));
 }

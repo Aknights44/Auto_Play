@@ -1,6 +1,10 @@
 function createAnswers(){
- let task,key="";
+ let attempted,automatic=false,task,key="",result;
+ function signature(q){
+   return JSON.stringify([q.questionNumber,q.questionType,q.context,q.stem,q.options,q.images,q.warnings]);
+ }
  function cancel(){
+   
    
    const old=task;task=null;
    old?.disconnect();
@@ -17,12 +21,14 @@ function createAnswers(){
    }
    panel.showAnswer(provider==="deepseek"?"正在发送至 DeepSeek":"正在发送至 OpenAI",true);
    try{
+     result=null;
      const port=task=chrome.runtime.connect({name:"answer"});
      let text="";
      port.onMessage.addListener(m=>{
        if (port!==task)return;
-       if(m.error){cancel();panel.showAnswer(errors[m.error]||"请求失败 "+m.error);}
+       if (m.error){cancel();panel.showAnswer(errors[m.error]||"请求失败 "+m.error);}
        else if(m.answer){
+         result={provider,key:signature(q),message:m};
          const reported=typeof m.reportedModel==="string" && m.reportedModel.trim()
            ? m.reportedModel.trim().slice(0,120) : "未确认";
          cancel();panel.showAnswer(m.answer,false,m.links,(provider!=="deepseek"?"已完成":m.searched!==true?"未确认联网":m.links?.length?"已联网搜索":"已搜索，未附引用")+" · 返回模型："+reported);
@@ -37,17 +43,35 @@ function createAnswers(){
    }catch{cancel();panel.showAnswer("连接失败，请刷新页面");}
  }
  return {
-   reset(){cancel();key="";},
-   click(panel,provider="gpt"){
-     if (task){cancel();panel.showAnswer("已取消");return;}
+   reset(){cancel();key="";result=null;},
+   solve(panel,provider,enabled){
+     if(!enabled){
+       if(automatic&&task){cancel();panel.showAnswer("已取消");attempted=null;}
+       automatic=false;
+       return;
+     }
+     if(!key||task||result||attempted===key)return;
+     attempted=key;
+     automatic=true;
      start(panel,questionState.current(),provider);
    },
+   last(){return result;},
+   busy(){return !!task;},
+   click(panel,provider="gpt"){
+     automatic=false;
+     attempted=key;
+     if (task){cancel();panel.showAnswer("已取消");return;}
+     const q=questionState.current();
+
+     start(panel,q,provider);
+   },
    update(panel,q){
-     const signature=JSON.stringify([q.questionNumber,q.questionType,q.context,q.stem,q.options,q.images]);
-     if(signature!==key){
-       cancel();key=signature;
+     const next=signature(q);
+     if (next!==key){
+       cancel();key=next;result=null;
        panel.display(q);panel.showAnswer("等待请求");
      }
+
 
    }
  };

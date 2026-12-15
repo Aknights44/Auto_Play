@@ -107,7 +107,7 @@ test("单视频、锁、弹窗、折叠、未知条目安全停止",()=>{
 });
 test("13 连播沿用现有切屏设置和脚本，开关相互独立",async()=>{
   const manifest=JSON.parse(read("manifest.json"));
-  assert.equal(manifest.version,"0.5.7");
+  assert.equal(manifest.version,"0.5.8");
   assert.ok(manifest.content_scripts.some(s=>s.world==="MAIN" && s.js.includes("content/pause-diagnostics.js")));
   for(const keepPlaying of [false,true]){
     const s=fixture();s.settings.keepPlaying=keepPlaying;

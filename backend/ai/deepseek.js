@@ -12,18 +12,18 @@ function keyStatus(){
   return {configured:configured(),environment:!!process.env.DEEPSEEK_API_KEY?.trim(),local:fs.existsSync(file)};
 }
 function changeKey(action,value){
-  if (action==="clear"){
+  if(action==="clear"){
     fs.rmSync(file,{force:true});
     return keyStatus();
   }
   if(action!=="save" || typeof value!=="string" || !/^[!-~]{10,512}$/.test(value.trim()))
     throw Error("DS_KEY");
-  if (process.env.DEEPSEEK_API_KEY?.trim())throw Error("DS_ENV");
+  if(process.env.DEEPSEEK_API_KEY?.trim())throw Error("DS_ENV");
   const ps=path.join(process.env.SystemRoot,"System32/WindowsPowerShell/v1.0/powershell.exe");
   const result=spawnSync(ps,["-NoProfile","-NonInteractive","-Command",
     "$env:PSModulePath=$PSHOME+'\\Modules'; $ErrorActionPreference='Stop'; $s=ConvertTo-SecureString ([Console]::In.ReadToEnd()) -AsPlainText -Force; [Console]::Write((ConvertFrom-SecureString $s))"],
     {input:value.trim(),windowsHide:true,timeout:10000,encoding:"utf8"});
-  if (result.status!==0 || !/^[0-9a-f]{128,}$/i.test(result.stdout))throw Error("DPAPI");
+  if(result.status!==0 || !/^[0-9a-f]{128,}$/i.test(result.stdout))throw Error("DPAPI");
   fs.mkdirSync(path.dirname(file),{recursive:true});
   const tmp=file+"."+crypto.randomUUID()+".tmp";
   try {
@@ -43,7 +43,7 @@ function readKey() {
     if(result.status!==0) throw Error("DS_KEY");
     key = result.stdout.trim();
   }
-  if(!/^[!-~]{10,512}$/.test(key)) throw Error("DS_KEY");
+  if (!/^[!-~]{10,512}$/.test(key)) throw Error("DS_KEY");
   return key;
 }
 
@@ -61,10 +61,10 @@ async function stream(body,emit) {
   let searched=false;
   const sources=new Map();
   function record(call){
-    if (call?.type!=="deepseek_web_search"||call.action?.type!=="search"||call.status!=="completed"||call.error)return;
+    if(call?.type!=="deepseek_web_search"||call.action?.type!=="search"||call.status!=="completed"||call.error)return;
     searched=true;
     for(const item of call.sources||[]){
-      if (/^https?:\/\//.test(item.url))sources.set(item.url,{url:item.url,title:item.title||"搜索来源"});
+      if(/^https?:\/\//.test(item.url))sources.set(item.url,{url:item.url,title:item.title||"搜索来源"});
     }
   }
   let buffer="", answer="", reportedModel=null;
@@ -72,21 +72,21 @@ async function stream(body,emit) {
     const lines=(buffer+chunk).split("\n");
     buffer=lines.pop();
     for (const line of lines) {
-      if (!line.startsWith("data:")) continue;
+      if(!line.startsWith("data:")) continue;
       const data=line.slice(5).trim();
       if(!data || data==="[DONE]") continue;
       const event=JSON.parse(data);
-      if(typeof event.model==="string" && event.model.trim())reportedModel=event.model.trim();
+      if (typeof event.model==="string" && event.model.trim())reportedModel=event.model.trim();
       if(event.error) throw Error("DS_API");
       const choice=event.choices?.[0];
       if (!choice) continue;
       const tool=choice.server_tool_event;
       if (tool?.type==="call_started"&&tool.call?.action?.type==="search")emit({status:"正在联网搜索"});
-      if(tool?.type==="call_completed")record(tool.call);
-      for(const step of choice.delta?.server_tool_calls||[])for(const call of step.calls||[])record(call);
+      if (tool?.type==="call_completed")record(tool.call);
+      for (const step of choice.delta?.server_tool_calls||[])for(const call of step.calls||[])record(call);
       const delta=choice.delta?.content;
       if (typeof delta==="string" && delta) {answer+=delta;emit({delta});}
-      if (choice.finish_reason) {
+      if(choice.finish_reason) {
         if (choice.finish_reason!=="stop" || !answer.trim()) throw Error("INCOMPLETE");
         // Only display a source actually cited in the answer and present in search results.
         const citation=(choice.delta?.annotations||[]).find(a=>

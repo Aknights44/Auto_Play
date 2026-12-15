@@ -16,9 +16,9 @@
  }
  field.oninput=()=>{feedback.textContent="";controls();};
  async function change(action){
-   if (provider!=="deepseek"||saving)return;
+   if(provider!=="deepseek"||saving)return;
    const key=field.value.trim();
-   if(action==="clear"&&!confirm("清除已保存在此电脑的 DeepSeek 密钥？不会撤销平台密钥。"))return;
+   if (action==="clear"&&!confirm("清除已保存在此电脑的 DeepSeek 密钥？不会撤销平台密钥。"))return;
    if (action==="save"&&!/^[!-~]{10,512}$/.test(key)){
      feedback.textContent="密钥格式不正确，请检查后重试";return;
    }
@@ -44,7 +44,7 @@
  el("dsClear").onclick=()=>change("clear");
  let busy=false,provider,revision=0;
  async function refresh(ai="status"){
-   if (saving||busy||!provider)return;
+   if(saving||busy||!provider)return;
    const id=revision;
    const ds=provider==="deepseek";
    if(ds && ai!=="status")return;
@@ -52,8 +52,8 @@
    try{
      const s=await chrome.runtime.sendMessage({ai:ds?"deepseek-status":ai});
      if(id!==revision)return;
-     if(!s||s.error)throw Error(messages[s?.error]||"本地服务不可用，请启动 backend/server.js");
-     if(ds){
+     if (!s||s.error)throw Error(messages[s?.error]||"本地服务不可用，请启动 backend/server.js");
+     if (ds){
        status(s);
        return;
      }

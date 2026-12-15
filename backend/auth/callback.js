@@ -7,11 +7,11 @@ function registration(data,account,onResult) {
     res.setHeader("Content-Type","text/plain; charset=utf-8");
     res.setHeader("Cache-Control","no-store");
     res.setHeader("Referrer-Policy","no-referrer");
-    if(!attempt||req.headers.host!==new URL(attempt.redirect_uri).host||req.method!=="GET"){
+    if (!attempt||req.headers.host!==new URL(attempt.redirect_uri).host||req.method!=="GET"){
       res.writeHead(403);return res.end("Forbidden");
     }
     const u=new URL(req.url,"http://127.0.0.1");
-    if(done||u.pathname!=="/auth/callback"||u.searchParams.get("state")!==attempt.state){
+    if (done||u.pathname!=="/auth/callback"||u.searchParams.get("state")!==attempt.state){
       res.writeHead(400);return res.end("无效回调");
     }
     done=true;clearTimeout(timer);
@@ -46,7 +46,7 @@ if (require.main===module){
     try {
       const r=await fetch(oauth.resource+"/models",{headers:{Authorization:"Bearer "+data.accounts.at(-1).tokens.access_token},redirect:"error",signal:AbortSignal.timeout(20000)});
       console.log("CATALOG",r.status);
-      if (r.ok) console.log((await r.json()).models.filter(m=>m.visibility==="list").map(m=>[m.slug,m.input_modalities]));
+      if(r.ok) console.log((await r.json()).models.filter(m=>m.visibility==="list").map(m=>[m.slug,m.input_modalities]));
     } catch {console.log("CATALOG_FAILED");}
   }).then(url=>{
     require("node:child_process").spawn("C:/Program Files/Google/Chrome/Application/chrome.exe",[url],{windowsHide:true,stdio:"ignore"}).unref();

@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Auto_Play",
-  "version": "0.5.7",
+  "version": "0.5.8",
   "description": "仅适用于 Google Chrome 和雨课堂。支持同课连播、静音、画中画、切屏播放与本地练习题目识别。",
   "permissions": [
     "storage"
@@ -55,10 +55,11 @@
         "content/question-state.js",
         "content/floating-panel.js",
         "content/answers.js",
+        "content/practice-runner.js",
+        "content/practice-page.js",
         "content/question-bridge.js"
       ],
       "run_at": "document_idle"
     }
   ]
 }
-

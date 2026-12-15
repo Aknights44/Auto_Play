@@ -23,7 +23,7 @@ function startMonitor(manager, sequence) {
     manager?.rate?.cleanup();
     elements.forEach(v => { manager?.init(v); if (v.readyState) manager?.rate?.media(v, "scan"); });
     sequence?.onOpen?.();
-    if(!elements.length) manager?.release();
+    if (!elements.length) manager?.release();
     const list = elements.map(state);
     const iframes = document.querySelectorAll("iframe").length;
     const signature = JSON.stringify([list.map(x => x.id), iframes]);
@@ -33,7 +33,7 @@ function startMonitor(manager, sequence) {
   const observer = new MutationObserver(records => {
     // Initialize inserted videos before the debounced inventory, even in a hidden tab.
     for(const record of records ?? []) for (const node of record.addedNodes) {
-      if (node.nodeType !== 1) continue;
+      if(node.nodeType !== 1) continue;
       if (node instanceof HTMLVideoElement) manager?.init(node);
       else node.querySelectorAll("video").forEach(v => manager?.init(v));
     }
@@ -46,7 +46,7 @@ function startMonitor(manager, sequence) {
   document.addEventListener("click", e => {
     if(e.isTrusted && e.target?.closest?.(".learning-space-video xt-speedbutton li")) manager?.rate?.manual();
   }, opts);
-  if(sequence) {
+  if (sequence) {
     for (const name of ["pointerdown", "keydown", "click"])
       document.addEventListener(name, e => { if (e.isTrusted && e.target?.id !== 'auto-play-question-panel' && !e.target?.closest?.('.leaf-item')) sequence.userAction();
         else if (e.isTrusted && e.target?.closest?.('.leaf-item')) sequence.cancel(); }, opts);
@@ -59,7 +59,7 @@ function startMonitor(manager, sequence) {
       log(e.type, { videos: videos().map(state) });
   }
   document.addEventListener("visibilitychange", page, opts);
-  for (const name of ["focus", "blur", "popstate", "hashchange", "pageshow", "pagehide"])
+  for(const name of ["focus", "blur", "popstate", "hashchange", "pageshow", "pagehide"])
     window.addEventListener(name, page, opts);
   window.navigation?.addEventListener("currententrychange", () =>
     log("currententrychange", { videos: videos().map(state) }), opts);
@@ -68,16 +68,16 @@ function startMonitor(manager, sequence) {
     if(!(v instanceof HTMLVideoElement)) return;
     manager?.init(v);
     if (e.type === "volumechange") manager?.volumeChanged(v);
-    if (e.isTrusted && !["volumechange","enterpictureinpicture","leavepictureinpicture"].includes(e.type)) manager?.rate?.media(v, e.type);
+    if(e.isTrusted && !["volumechange","enterpictureinpicture","leavepictureinpicture"].includes(e.type)) manager?.rate?.media(v, e.type);
     sequence?.media(e);
-    if(e.type === "timeupdate") {
+    if (e.type === "timeupdate") {
       const now = performance.now();
-      if(now - (samples.get(v) ?? -Infinity) < 5000) return;
+      if (now - (samples.get(v) ?? -Infinity) < 5000) return;
       samples.set(v, now);
     }
     log(e.type, { video: state(v) });
   }
-  for(const name of ["play", "playing", "ratechange", "pause", "ended", "timeupdate", "waiting",
+  for (const name of ["play", "playing", "ratechange", "pause", "ended", "timeupdate", "waiting",
     "canplay", "stalled", "error", "seeking", "seeked", "loadedmetadata", "emptied",
     "volumechange", "enterpictureinpicture", "leavepictureinpicture"])
     document.addEventListener(name, media, opts);

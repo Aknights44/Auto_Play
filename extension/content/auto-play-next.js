@@ -27,7 +27,7 @@ function createAutoNext(manager, settings) {
   }
   function onOpen(v = coursePlayer(), event = "scan") {
     const entry = syncVisit();
-    if (!v || !courseRoute() || v !== coursePlayer() || v === entry.previous) return;
+    if(!v || !courseRoute() || v !== coursePlayer() || v === entry.previous) return;
     entry.node = v;
     if (observed?.v === v) {
       const elapsed = performance.now()-observed.at;
@@ -43,10 +43,10 @@ function createAutoNext(manager, settings) {
     }
     // Completed lessons can emit play at the saved end, then pause/ended at zero.
     // Only an untouched visit can own this transient sequence.
-    if (!entry.done && settings.enabled && settings.autoStart && !job && !v.error) {
+    if(!entry.done && settings.enabled && settings.autoStart && !job && !v.error) {
       if (event === "loadedmetadata" && atEnd(v)) entry.restoring = v;
-      if(entry.restoring === v) {
-        if(!v.paused && !atEnd(v) && !v.seeking && v.currentTime > 0.1) {
+      if (entry.restoring === v) {
+        if (!v.paused && !atEnd(v) && !v.seeking && v.currentTime > 0.1) {
           entry.restoring = null;
         } else {
           if(v.paused && !v.seeking && v.readyState >= 3 && (atEnd(v) || v.currentTime <= 0.1))
@@ -55,12 +55,12 @@ function createAutoNext(manager, settings) {
         }
       }
     }
-    if (!v.paused || ["play","playing","pause","ended","error"].includes(event)) {
+    if(!v.paused || ["play","playing","pause","ended","error"].includes(event)) {
       entry.done = true;
       clearPending();
       return;
     }
-    if(!settings.enabled || !settings.autoStart || entry.done || job || v.error || v.ended ||
+    if (!settings.enabled || !settings.autoStart || entry.done || job || v.error || v.ended ||
         v.seeking || v.readyState < 3 || !v.isConnected || !navigator.onLine) return;
     scheduleOpen(entry, v);
   }
@@ -68,7 +68,7 @@ function createAutoNext(manager, settings) {
     return Number.isFinite(v.duration) && v.duration > 0.2 && v.currentTime >= v.duration - 0.1;
   }
   function scheduleOpen(entry, v) {
-    if (pending?.v === v) return;
+    if(pending?.v === v) return;
     clearPending();
     const attempt = pending = {v};
     attempt.timer = setTimeout(async () => {
@@ -79,15 +79,15 @@ function createAutoNext(manager, settings) {
           v.readyState < 3 || !navigator.onLine || ((v.ended || atEnd(v)) &&
             !(entry.restoring === v && v.ended && atEnd(v)))) return;
       const page = readCourse();
-      if(!page.route || page.index == null) return;
+      if (!page.route || page.index == null) return;
       entry.done = true;
-      if(page.reason === "请先处理页面弹窗") return finish(page.reason);
+      if (page.reason === "请先处理页面弹窗") return finish(page.reason);
       manager.prepareStart(v);
       watchStart(v);
       try {
         await v.play();
       } catch (err) {
-        if(entry !== visit || entry.path !== location.pathname || coursePlayer() !== v || job) return;
+        if (entry !== visit || entry.path !== location.pathname || coursePlayer() !== v || job) return;
         observed = null;
         finish(err.name === "NotAllowedError" ? "浏览器限制自动播放，请手动启动" : "启动失败，请手动播放");
       }
@@ -105,7 +105,7 @@ function createAutoNext(manager, settings) {
     if (message) console.info("[Auto_Play]", JSON.stringify({event: "auto-next", message}));
   }
   function cancel(message = "用户操作，已取消连播") {
-    if (job) { syncVisit(); finish(message); }
+    if(job) { syncVisit(); finish(message); }
   }
   function snapshot() {
     const { name, current, next, reason } = readCourse();
@@ -119,22 +119,22 @@ function createAutoNext(manager, settings) {
   // No URL generation or worker timers. One document owns one expiring handoff.
   function check() {
     const j = job;
-    if(!j || !j.clicked || j.started) return;
-    if (!enabled() || !navigator.onLine) return finish("已关闭或网络中断");
+    if (!j || !j.clicked || j.started) return;
+    if(!enabled() || !navigator.onLine) return finish("已关闭或网络中断");
     const page = readCourse();
     if (!page.route) return;
     syncVisit();
     if(page.route.course !== j.from.route.course) return finish("课程已切换");
-    if(page.route.video === j.from.route.video || page.index == null) return;
-    if (page.index === j.from.index) return; // SPA has not updated its header yet.
-    if (page.signature !== j.from.signature || page.index !== j.from.target ||
+    if (page.route.video === j.from.route.video || page.index == null) return;
+    if(page.index === j.from.index) return; // SPA has not updated its header yet.
+    if(page.signature !== j.from.signature || page.index !== j.from.target ||
         page.current !== j.from.next || page.reason === "请先处理页面弹窗")
       return finish("目标变化或需要确认，请手动播放");
     const v = coursePlayer();
     if (!v || v === j.old || v.seeking) return;
     if (v.error) return finish("目标加载失败，请手动播放");
     // Completed lessons may briefly restore the end position before rewinding.
-    if((v.ended || atEnd(v)) && !(j.restored === v && v.ended && atEnd(v))) return;
+    if ((v.ended || atEnd(v)) && !(j.restored === v && v.ended && atEnd(v))) return;
     if(v.readyState < 3) return;
     manager.prepareStart(v);
     watchStart(v);
@@ -142,7 +142,7 @@ function createAutoNext(manager, settings) {
     async function start() {
       try {
         if (v.paused) await v.play();
-        if(job !== j) return;
+        if (job !== j) return;
         finish(coursePlayer() === v && !v.paused && !v.ended && courseRoute()?.video === page.route.video
           ? "已启动下一视频" : "播放状态变化，请手动播放");
       } catch (err) {
@@ -154,7 +154,7 @@ function createAutoNext(manager, settings) {
   }
   function advance(old, from) {
     if(!navigator.onLine) return finish("网络中断，已停止");
-    if (!from.link) return finish(from.reason);
+    if(!from.link) return finish(from.reason);
     const j = job = { old, from, path:location.pathname };
     j.delay = setTimeout(() => {
       if (job !== j) return;
@@ -178,36 +178,36 @@ function createAutoNext(manager, settings) {
     const v = e.target;
     if (!e.isTrusted) return;
     onOpen(v,e.type);
-    if(!enabled() || (!visit.done && visit.restoring === v)) return;
-    if(job && v !== job.old && v === coursePlayer()) {
-      if (e.type === "loadedmetadata" && atEnd(v)) job.tail = v;
-      if (e.type === "ended" && job.tail === v && !job.started) {
+    if (!enabled() || (!visit.done && visit.restoring === v)) return;
+    if (job && v !== job.old && v === coursePlayer()) {
+      if(e.type === "loadedmetadata" && atEnd(v)) job.tail = v;
+      if(e.type === "ended" && job.tail === v && !job.started) {
         const j = job;
         clearTimeout(j.replay);
         j.replay = setTimeout(() => {
-          if (job !== j || j.started || coursePlayer() !== v) return;
+          if(job !== j || j.started || coursePlayer() !== v) return;
           j.restored = v;
           check();
         }, 650);
         return;
       }
-      if(e.type === "error") return finish("媒体加载失败，请手动播放");
-      if (e.type === "pause" && !v.ended && job.started) return finish("目标已暂停");
+      if (e.type === "error") return finish("媒体加载失败，请手动播放");
+      if(e.type === "pause" && !v.ended && job.started) return finish("目标已暂停");
       if (["loadedmetadata", "canplay", "playing", "seeked", "timeupdate"].includes(e.type)) check();
     }
-    if(["seeking","seeked","emptied","error"].includes(e.type) || (e.type === "pause" && !v.ended)) {
+    if (["seeking","seeked","emptied","error"].includes(e.type) || (e.type === "pause" && !v.ended)) {
       if(proof?.v === v) proof = null;
-      if (job?.old === v && !job.clicked) cancel();
+      if(job?.old === v && !job.clicked) cancel();
       return;
     }
     if (!["playing","timeupdate","ended"].includes(e.type) || consumed.has(v)) return;
     if(v !== coursePlayer() || v.seeking || v.error) return;
     const path = location.pathname;
-    if(e.type !== "ended") {
+    if (e.type !== "ended") {
       if(v.paused || v.ended || v.readyState < 2) return;
-      if(proof?.v !== v || proof.path !== path) {
+      if (proof?.v !== v || proof.path !== path) {
         const page = readCourse();
-        if(page.index == null) return;
+        if (page.index == null) return;
         proof = { v, path, at: v.currentTime, index: page.index, title: page.current };
         note = "";
       }
