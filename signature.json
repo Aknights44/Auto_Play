@@ -1,6 +1,6 @@
 {
   "publicKey": "MCowBQYDK2VwAyEAmHrYREEp6xbNykmjsV0yiYPEHB6bGeL/At2kKgJmFKA=",
-  "signature": "j9DLLRQuajPGL6Gkh056kDd3aYRx/mFvvWbRvNSTUSSKr0j2Nd8K0IxyqMS7DTrPEuA3aKaIvJlc9sy570zbBA==",
+  "signature": "AZD2qwDxcbiLN68wSiN+ibOgKN5OzvpWYk0XqViHe/dw8F0fo/cOtB/sY6t8II+pgIixfaM4Ay+ERg+yUF/iDA==",
   "manifest": {
     "project": "Auto_Play",
     "version": "0.5.7",
@@ -30,7 +30,7 @@
       "extension/content/playback-rate.js": "dcf1360cbe48a4fb85a5d5fd12b1e846329dc57f1ba408c88f780a51da810f70",
       "extension/content/question-bridge.js": "896ec64967894dde5fac182b2a803fb44d244074039166cd108d09bb1158149a",
       "extension/content/question-detector.js": "01800a0b7643ebb0a00cd7457c8d3acd5eb44e7c9778632399ef80313d0afde6",
-      "extension/content/question-parser.js": "734a591fb63d41e383eb55cf2e3a567988ec19f8af4475eeb4bd3dc653da1965",
+      "extension/content/question-parser.js": "cb57f721d78e1020decdd71971caf24e93275beee69df42932fa7fac1f381f4d",
       "extension/content/question-state.js": "2f37ba23649d83cd5eecf7b59fa16396a9d2f9291dfd8ea643da73dd0924b0e7",
       "extension/content/video-manager.js": "d6835f7314d6bfbb910a2233d7dc72849c8aed7655bc79cf1df61934dd50d1ac",
       "extension/manifest.json": "1f5b517347417827fed809cab95ba7761465d2bb4d5c2435552788bfe3e8c243",
@@ -41,7 +41,7 @@
       "tests/auth.test.cjs": "f4f4dd887865552ddfda1d427dbfe1a1ab7de43c7e3a063eb11409ef6c4eeb74",
       "tests/binding.test.cjs": "25bf5414a8ad1123c76cf149801cdff3ccd5efe97b13d967adede43da86095cf",
       "tests/deepseek.test.cjs": "6c8ea3e5fb746a76cc9536dac3e146db26777e505aa52f6178c1769db7b12b0c",
-      "tests/input.test.cjs": "ddb9b6c4143da0ab479ab4b3a246963f3cfeb2944e35e9fad66aee2571a67bc1",
+      "tests/input.test.cjs": "0bca9a52a715502e8eeb6b58931be4bc65cc5ed1b78c208d82badcd3d009f3ba",
       "tests/luna.test.cjs": "3cbb04216c60c4f86f583638c7b62c0511662fe0b0c47c64380c147cbd7f98de",
       "tests/speed.test.cjs": "f5be87bdb42e0379d77edb9a5e71bc10e354d6fbd8735c3f424001845441df14",
       "tests/stage1.test.cjs": "7c85152741b2d66e32b23fd6a579a2f63965ccd056a7aacb2a7e46e7c5d1070f",

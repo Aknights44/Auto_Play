@@ -89,7 +89,8 @@ function parseQuestion(q, id) {
     root.closest('[aria-describedby]')?.getAttribute("aria-describedby")?.split(/\s+/).map(key=>doc.getElementById(key)).find(e=>e?.matches("article,blockquote"));
   const context=read(contextNode,"context");
   const stem=(stems.length?stems.map(el=>read(el,"stem")).join("\n"):semantic?read(heading,"stem"):"").trim();
-  const labels=[...body.querySelectorAll("label")].filter(el=>questionVisible(el) &&
+  // True/false is explicit in the heading. The tick and cross are controls, not option text.
+  const labels=type==="判断题" ? [] : [...body.querySelectorAll("label")].filter(el=>questionVisible(el) &&
     (el.querySelector(".radioText")||el.querySelector('input[type="radio"],input[type="checkbox"]')));
   for(const label of labels) {
     const key=label.querySelector(".radioInput");
